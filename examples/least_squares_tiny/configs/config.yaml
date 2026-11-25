@@ -1,0 +1,107 @@
+# ─────────────────────────────────────────────────────────────────────────────────────────────────
+# THE EXAMPLE STUDY: a complete, tiny AutoDiscoLS experiment. Copy this folder to start a new one.
+#
+# Small enough to run end to end on a laptop in minutes: discover (one evolution on the training bundle)
+# -> report (the champion against the baselines on the held-out test bundle).
+# ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+pipeline:
+  id: example_tiny                     # names results/<id>/ and champions/<id>/
+  total_budget_usd: 1.0                # HARD cap on LLM spend for the search
+
+  # Relative to this study's folder; built by prep.sh. Either may instead point at your own matrix files
+  # (a folder or one file), imported automatically. Leaving out `test` skips the report phase.
+  bundles:
+    train: benchmarks/tiny_train
+    test: benchmarks/tiny_test
+
+  # task_file: task.md                 # the LLM's task prompt in its own file, instead of task_sys_msg
+
+  # The two study modules the pipeline imports by name: the frozen anchor (exposes `solve`) and the
+  # hidden harness (exposes `run_solve` and `common_state_init`).
+  modules:
+    anchor: anchor_lsqr
+    harness: program_run
+  anchor_name: sketch_lsqr             # the anchor's row name in reports: the algorithm it implements
+
+  # The a-posteriori measurement. eps / iter_budget are inherited from `evaluation:` below, so the
+  # report grades at the tolerance the search was scored at.
+  report:
+    repeats: 2
+    n_matrices: 2
+    reliability_min: 0.999             # fraction of runs that must reach the gate to be ranked
+    base_seed: 20260501
+    baselines: [sketch_lsqr, sparse_lsqr, blendenpik_warm, normal_chol, scipy_gels]
+    # timeout_s: 600                   # kill and ban a program whose timed call exceeds this
+    # mem_cap_gb: 64                   # turn over-allocation into a MemoryError (Linux only)
+
+# Forwarded to evaluate.py and the harness as UPPER-CASE environment variables (num_workers ->
+# NUM_WORKERS). `benchmark_path` is injected by the pipeline (the training bundle) and may not be set here.
+evaluation:
+  num_workers: 2
+  eval_matrices: 0                     # training matrices each candidate is scored on; 0 = all of them
+  repeats: 2
+  eps: 1.0e-3                          # target: ||A x - b|| <= (1 + eps) * the true minimum
+  iter_budget: 100                     # ADVISORY cap passed to `solve`; not enforced
+  base_seed: 20260601                  # sketch seed base (per-run seed = base + run index)
+
+# -> LocalJobConfig(**job)
+job:
+  eval_program_path: evaluate.py
+  numeric_threads_per_job: 1           # pin BLAS to 1 thread/worker: process-parallelism does the scaling
+  eval_verbose: false
+
+# -> DatabaseConfig(**database). One island: migration and dynamic spawning need generations to matter.
+database:
+  num_islands: 1
+  archive_size: 10
+  num_archive_inspirations: 2
+  num_top_k_inspirations: 1
+  migration_rate: 0.0
+  enable_dynamic_islands: false
+
+# -> EvolutionConfig(**evolution)
+evolution:
+  init_program_path: initial_program.py
+  # results_dir / max_api_costs are injected by the pipeline and may not be set here.
+  num_generations: 2                   # a ceiling; the real bound is the injected max_api_costs
+  llm_models: ["gpt-5.3-codex"]        # one cheap model: this example exercises the pipeline
+  novelty_llm_models: ["gpt-5.3-codex"]
+  llm_kwargs: {"temperatures": [0.0, 1.0], "reasoning_efforts": ["low"], "max_tokens": 32000}
+
+  task_sys_msg: |
+    You are an expert in numerical linear algebra and randomized algorithms.
+
+    TASK: write ONE Python function that solves the overdetermined least-squares problem  min_x ||A x - b||_2
+    (A is a real, READ-ONLY numpy array of shape (m, n) with m >> n; b is a real, read-only numpy vector of
+    shape (m,); copy before modifying either) as FAST as
+    possible in measured wall-clock time. You control a single function in the EVOLVE-BLOCK:
+
+        def solve(A, b, eps, iter_budget):
+            ...
+            return x            # x is a real numpy vector of shape (n,)
+
+    `eps` is the target accuracy: ||A x - b|| <= (1 + eps) * min_x ||A x - b||, with eps ~1e-3. You cannot
+    check that condition directly without already knowing the answer.
+
+    SO DECIDING WHEN TO STOP IS PART OF THE PROBLEM, and it is scored both ways: stop too early and you fail
+    the accuracy check, which is far worse than being slow; keep going once you are already accurate enough
+    and you pay wall-clock for nothing. Build a stopping test out of what you can actually see -- A, b, your
+    current iterate -- and make it cheap, because whatever it costs is timed.
+
+    `iter_budget` is advice, not a rule: it is the same cap the reference solvers get. A direct solve ignores it.
+
+    The whole spectrum is open and NOTHING favours one end: solve it DIRECTLY (a dense factorization,
+    `scipy.linalg.lstsq`, or normal equations plus Cholesky); or SKETCH-and-PRECONDITION (sketch A down with
+    CountSketch / OSNAP / SRHT / row sampling, factor the small sketch, build a preconditioner and a warm
+    start, then run a Krylov method); or anything in between.
+
+    Because the objective is REAL wall-clock time, cheap-but-good beats theoretically-optimal: prefer
+    whole-array numpy BLAS-3 operations over Python loops, avoid recomputing, and minimize total time to an
+    accepted x.
+
+# -> ShinkaEvolveRunner(..., **concurrency)
+concurrency:
+  max_proposal_jobs: 2
+  max_evaluation_jobs: 1
+  max_db_workers: 1                    # serialized database writes

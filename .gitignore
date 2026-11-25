@@ -1,0 +1,27 @@
+# Study outputs (regenerable)
+results/
+champions/
+benchmarks/
+logs/
+*.out
+*.err
+
+# Secrets
+.env
+.env.*
+.env.example
+
+# Claude
+.claude/
+CLAUDE.md
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

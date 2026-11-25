@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]                 # 77: SPDX `license` string and `license-files`
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auto-disco-ls"
+version = "0.1.0"
+description = "LLM-guided discovery of practical least-squares algorithms, measured in real wall-clock time"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "scipy",
+    "pyyaml",
+    "threadpoolctl",
+    "python-dotenv",
+    "matplotlib",
+    "shinka-evolve>=0.0.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+auto-disco-ls = "autodiscols.cli:main"
+
+[tool.setuptools]
+packages = ["autodiscols"]
+
+[tool.setuptools.package-data]
+autodiscols = ["slurm/*.sbatch"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:backoff"]   # a ShinkaEvolve dependency, not ours
