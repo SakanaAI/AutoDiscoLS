@@ -1,13 +1,23 @@
-# AutoDiscoLS
+<h1 align="center">AutoDiscoLS</h1>
 
-**LLM-guided discovery of practical least-squares algorithms, measured in real wall-clock time.**
+<p align="center">
+  <b>LLM-guided discovery of practical algorithms for least-squares.</b>
+</p>
 
-**Paper:** *Discovering Practical Algorithms for Least Squares using Language Models* (arXiv, coming soon)
-&nbsp;·&nbsp; **Blog post:** coming soon
-<!-- TODO: link the paper, https://arxiv.org/abs/<id> -->
-<!-- TODO: link the blog post, https://pub.sakana.ai/auto-disco-ls/ -->
+<p align="center">
+  <img src="https://img.shields.io/badge/python-%3E%3D3.11-blue" alt="Python >= 3.11" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache2.0-blue.svg" alt="License: Apache 2.0" /></a>
+  <a href="https://arxiv.org/abs/2611.40024"><img src="https://img.shields.io/badge/paper-arxiv.2611.40024-B31B1B.svg" alt="Paper: arXiv 2611.40024" /></a>
+  <a href="https://pub.sakana.ai/auto-disco-ls/"><img src="https://img.shields.io/badge/Blog%20%7C%20Sakana-0A66C2.svg" alt="Blog: Sakana AI" /></a>
+</p>
 
-This is the code for the paper above. Standard least-squares solvers are designed for the worst case: to
+<p align="center">
+  <img src="docs/media/auto-disco-ls.gif" width="960" alt="Animation: a least-squares task goes through LLM-guided discovery and comes out as a tailored algorithm. On an ill-conditioned synthetic task and on a kernel regression task with real data, the discovered algorithms are 1.6x and 2.0x faster than the best baseline." />
+</p>
+
+This is the code for the paper
+[*Discovering Practical Algorithms for Least Squares using Language Models*](https://arxiv.org/abs/2611.40024).
+Standard least-squares solvers are designed for the worst case: to
 be stable on every possible input. AutoDiscoLS instead searches for the fastest algorithm for a specific
 family of problems, `min_x ||Ax - b||`, at a specific accuracy target `eps`. The search is LLM-guided
 program evolution with [ShinkaEvolve](https://github.com/SakanaAI/ShinkaEvolve): an LLM repeatedly edits a
@@ -141,12 +151,11 @@ Released under the [Apache License 2.0](LICENSE).
 
 If you use this code, please cite the paper:
 
-<!-- TODO: final BibTeX once the paper is on arXiv (key, authors, arXiv id). -->
 ```bibtex
-@article{TODO,
+@article{pirazzini2026discovering,
   title   = {Discovering Practical Algorithms for Least Squares using Language Models},
-  author  = {TODO},
-  journal = {arXiv preprint arXiv:TODO},
+  author  = {Pirazzini, Marco and Lange, Robert Tjarko},
+  journal = {arXiv preprint arXiv:2611.40024},
   year    = {2026}
 }
 ```

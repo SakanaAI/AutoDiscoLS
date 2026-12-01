@@ -9,6 +9,10 @@ description = "LLM-guided discovery of practical least-squares algorithms, measu
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
+authors = [
+    {name = "Marco Pirazzini"},
+    {name = "Robert Tjarko Lange"},
+]
 requires-python = ">=3.11"
 dependencies = [
     "numpy",
@@ -22,6 +26,11 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/SakanaAI/AutoDiscoLS"
+Paper = "https://arxiv.org/abs/2611.40024"
+Blog = "https://pub.sakana.ai/auto-disco-ls/"
 
 [project.scripts]
 auto-disco-ls = "autodiscols.cli:main"
