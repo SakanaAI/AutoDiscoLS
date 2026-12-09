@@ -27,7 +27,7 @@ def test_the_example_resolves_and_inherits_the_search_tolerance(exp):
     s = _resolve(exp)
     assert s.pipeline_id == "example_tiny" and s.budget_usd == 1.0
     assert s.anchor_name == "sketch_lsqr"
-    assert s.modules == {"anchor": "anchor_lsqr", "harness": "program_run"}
+    assert s.modules == {"anchor": "anchor", "harness": "program_run"}
     rs = s.report_settings()
     assert rs["eps"] == 1e-3 and rs["iter_budget"] == 100
     assert s.eval_fingerprint.startswith("sha256:")

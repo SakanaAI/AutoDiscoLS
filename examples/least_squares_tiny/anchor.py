@@ -5,15 +5,20 @@ whatever the machine is doing divides out of the pair. It is a copy of `initial_
 rather than an import, because the initial program is evolvable and the anchor must not be.
 """
 import numpy as np
+import scipy.sparse as sp
 from scipy import linalg as sla
 from scipy.sparse.linalg import LinearOperator, lsqr
 
 
 def solve(A, b, eps, iter_budget):
-    """Sketch-and-precondition: sample rows, factor the small sketch, run LSQR on the preconditioned system."""
+    """Sketch-and-precondition: OSNAP sparse sketch, factor the small sketch, run LSQR on the preconditioned system."""
     m, n = A.shape
-    idx = np.random.choice(m, min(4 * n, m), replace=False)       # uniform row sample -- the sketch
-    As, bs = A[idx], b[idx]
+    d, s = 3 * n, 8                                               # OSNAP: d sketch rows, s nonzeros per column
+    blk = d // s
+    rows = np.arange(s) * blk + np.random.randint(0, blk, size=(m, s))   # one nonzero per block of d//s rows
+    signs = np.random.choice((-1.0, 1.0), size=(m, s)) / np.sqrt(s)
+    S = sp.csr_matrix((signs.ravel(), (rows.ravel(), np.repeat(np.arange(m), s))), shape=(d, m))
+    As, bs = S @ A, S @ b                                         # the sketch: d x n, much smaller than A
     R = np.linalg.qr(As, mode="r")                                # n x n upper-triangular
     M = sla.solve_triangular(R, np.eye(n))                        # M = R^-1, the right-preconditioner
 

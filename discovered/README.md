@@ -12,7 +12,8 @@ geometrically from 1 to `1/κ`, and optimal residual `r* = 0.01` (paper, Section
 the accuracy target `||Ax - b|| <= (1 + ε) r*` on every training instance in each of 3 repeats. Every run
 started from the same initial program: an OSNAP sketch (`d = 3n`, 8 nonzeros per column), a QR
 preconditioner and LSQR (paper, Listing 2), with the task prompt of the paper's Listing 1. Neither is
-shipped here; the example study's initial program and prompt are simpler variants of them.
+shipped here; the example study's initial program follows the same OSNAP + QR + LSQR recipe, and its
+prompt is a simpler variant.
 
 | folder | paper | task |
 |---|---|---|

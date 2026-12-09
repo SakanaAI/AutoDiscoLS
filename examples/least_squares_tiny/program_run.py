@@ -9,7 +9,7 @@ from time import perf_counter
 import numpy as np
 import threadpoolctl
 
-from anchor_lsqr import solve as _anchor_solve
+from anchor import solve as _anchor_solve
 from autodiscols.metrics import residual_quality
 
 # One BLAS thread per process: parallelism is process-level.

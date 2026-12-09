@@ -16,7 +16,7 @@ PUBLIC = Path(__file__).resolve().parents[1]
 EXAMPLE = PUBLIC / "examples" / "least_squares_tiny"
 
 # The files that make up the example study; everything else in its folder is regenerable output.
-EXAMPLE_FILES = ("initial_program.py", "anchor_lsqr.py", "program_run.py", "evaluate.py", "prep.sh",
+EXAMPLE_FILES = ("initial_program.py", "anchor.py", "program_run.py", "evaluate.py", "prep.sh",
                  "configs/config.yaml")
 
 if str(PUBLIC) not in sys.path:

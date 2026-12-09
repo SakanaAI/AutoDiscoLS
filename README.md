@@ -15,23 +15,14 @@
   <img src="docs/media/auto-disco-ls.gif" width="960" alt="Animation: a least-squares task goes through LLM-guided discovery and comes out as a tailored algorithm. On an ill-conditioned synthetic task and on a kernel regression task with real data, the discovered algorithms are 1.6x and 2.0x faster than the best baseline." />
 </p>
 
-This is the code for the paper
-[*Discovering Practical Algorithms for Least Squares using Language Models*](https://arxiv.org/abs/2611.40024).
-Standard least-squares solvers are designed for the worst case: to
-be stable on every possible input. AutoDiscoLS instead searches for the fastest algorithm for a specific
-family of problems, `min_x ||Ax - b||`, at a specific accuracy target `eps`. The search is LLM-guided
-program evolution with [ShinkaEvolve](https://github.com/SakanaAI/ShinkaEvolve): an LLM repeatedly edits a
-Python program, and each candidate is scored by its measured runtime relative to the initial program. The
-initial program is timed alongside every candidate, interleaved with it on the same instance, as a frozen
-copy called the *anchor*. The accuracy target bounds the relative residual: `||Ax - b|| <= (1 + eps) * r*`,
-where `r*` is the optimal residual. A candidate that misses it on any training instance, in any repeat,
-ranks below every candidate that reaches it.
+Standard least-squares solvers are designed for the worst case: to be stable on every possible input. AutoDiscoLS instead searches for the fastest algorithm for a specific family of problems, `min_x ||Ax - b||`, at a specific accuracy target `eps`. The search is LLM-guided program evolution with [ShinkaEvolve](https://github.com/SakanaAI/ShinkaEvolve): an LLM repeatedly edits a Python program, and each candidate is scored by its measured runtime relative to the initial program. The initial program is timed alongside every candidate, interleaved with it on the same instance, as a frozen copy called the *anchor*. The accuracy target bounds the relative residual: `||Ax - b|| <= (1 + eps) * r*`, where `r*` is the optimal residual. A candidate that misses it on any training instance, in any repeat, ranks below every candidate that reaches it.
 
 A study runs in three phases:
 
-1. **prep** builds two *bundles* of least-squares instances: a training bundle for
+1. **prep** (optional) builds two *bundles* of least-squares instances: a training bundle for
    the search and a test bundle of held-out test instances for the report. The two never share an instance,
-   and each instance's `r*` is computed once here.
+   and each instance's `r*` is computed once here. Skip it if you bring your own matrices; see
+   [Your own task](#your-own-task).
 2. **discover** (the discovery phase) runs ShinkaEvolve on the training instances: the LLM proposes
    programs, each is timed against the anchor and checked against the accuracy target, and the best
    becomes the *champion*.
@@ -43,15 +34,15 @@ The programs discovered for the paper's tasks, and the ShinkaEvolve configuratio
 
 ## Install
 
-Python ≥ 3.11:
+This step requires [uv](https://docs.astral.sh/uv/), which also fetches Python ≥ 3.11 if you don't have it:
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e '.[dev]'
+uv venv && source .venv/bin/activate
+uv pip install -e '.[dev]'
 echo 'OPENROUTER_API_KEY=<your key>' > .env      # or OPENAI_API_KEY, GEMINI_API_KEY, ...
 ```
 
-The search makes paid API calls, capped by `pipeline.total_budget_usd`.
+The last step creates a .env file with your own API key to query LLMs. The search makes paid API calls, capped by `pipeline.total_budget_usd`.
 
 ## Quickstart
 
@@ -86,12 +77,12 @@ This submits `prep -> discover -> report` as chained jobs; the report job takes 
 
 ## Writing a study
 
-Copy `examples/least_squares_tiny/` and edit it:
+The simplest way to create your own experiment is to copy `examples/least_squares_tiny/` and edit it:
 
 | file | what it is |
 |---|---|
 | `initial_program.py` | the initial program; the LLM evolves `solve(A, b, eps, iter_budget)` inside its `EVOLVE-BLOCK` |
-| `anchor_lsqr.py` | the anchor: a frozen copy of the initial program; every score is relative to it |
+| `anchor.py` | the anchor: a frozen copy of the initial program; every score is relative to it. The default is sketch-and-precondition: an OSNAP sparse sketch followed by preconditioned LSQR |
 | `program_run.py` | the hidden harness that times and grades each program |
 | `evaluate.py` | turns the timings into the search's score |
 | `configs/config.yaml` | the study's settings and the LLM's task prompt; every key is commented |

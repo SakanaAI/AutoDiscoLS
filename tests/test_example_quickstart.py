@@ -40,7 +40,7 @@ def test_quickstart_files_exist():
 def test_plan_reports_the_module_contract(plan_output):
     """A harness that stops exposing `common_state_init` fails here rather than as one dead worker per
     timing cell on an allocated node."""
-    assert "anchor=anchor_lsqr.solve" in plan_output
+    assert "anchor=anchor.solve" in plan_output
     assert "harness=program_run.run_solve/common_state_init" in plan_output
 
 
@@ -81,7 +81,7 @@ def test_one_common_state_init_per_timed_pair(tiny_example, monkeypatch):
 
     monkeypatch.syspath_prepend(str(tiny_example))
     monkeypatch.setattr(sys, "dont_write_bytecode", True)
-    for name in ("program_run", "anchor_lsqr"):
+    for name in ("program_run", "anchor"):
         monkeypatch.delitem(sys.modules, name, raising=False)
     H = importlib.import_module("program_run")
     calls, real_init = [], H.common_state_init
@@ -114,7 +114,7 @@ def test_seed_evolves_solve_and_keeps_run_solve_out_of_reach():
 
 def test_the_anchor_is_the_seed_frozen():
     """The seed scores against a frozen copy of itself, so the search starts at a score of ~0."""
-    assert _solve_body(EXAMPLE / "anchor_lsqr.py") == _solve_body(EXAMPLE / "initial_program.py")
+    assert _solve_body(EXAMPLE / "anchor.py") == _solve_body(EXAMPLE / "initial_program.py")
 
 
 # ── the evaluator, as ShinkaEvolve runs it on every candidate ────────────────────────────────────

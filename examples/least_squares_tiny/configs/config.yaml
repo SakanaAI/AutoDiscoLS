@@ -20,7 +20,7 @@ pipeline:
   # The two study modules the pipeline imports by name: the frozen anchor (exposes `solve`) and the
   # hidden harness (exposes `run_solve` and `common_state_init`).
   modules:
-    anchor: anchor_lsqr
+    anchor: anchor
     harness: program_run
   anchor_name: sketch_lsqr             # the anchor's row name in reports: the algorithm it implements
 
