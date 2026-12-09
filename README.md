@@ -35,7 +35,8 @@ This step requires [uv](https://docs.astral.sh/uv/), which also fetches Python â
 ```bash
 git clone https://github.com/SakanaAI/AutoDiscoLS
 cd AutoDiscoLS
-uv venv && source .venv/bin/activate
+uv venv --python 3.14
+source .venv/bin/activate
 uv pip install -e .
 ```
 
@@ -44,8 +45,6 @@ Since the search makes paid API calls (capped by `pipeline.total_budget_usd`), a
 ```bash
 echo 'OPENROUTER_API_KEY=<your key>' > .env      # or OPENAI_API_KEY, GEMINI_API_KEY, ...
 ```
-
-The last step creates a .env file where  API key to query LLMs. The search makes paid API calls, capped by .
 
 ## Quickstart
 
