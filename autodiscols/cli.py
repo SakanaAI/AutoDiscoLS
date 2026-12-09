@@ -4,7 +4,7 @@
     auto-disco-ls discover --config ...                           # one evolution + champion harvest
     auto-disco-ls report   --config ... [--champion PATH]         # champion vs baselines, test bundle
     auto-disco-ls all      --config ...                           # discover, then report
-    auto-disco-ls submit   --config ... [--prep] [--dry-run]      # the same chain as SLURM jobs
+    auto-disco-ls submit   --config ... [--prep] [--no-report] [--dry-run]   # the same chain as SLURM jobs
 
 The study folder is the parent of the config's `configs/` folder (or the config's own folder);
 `--experiment-dir` overrides it.
@@ -108,7 +108,7 @@ def sbatch_jobs(study, args, frozen):
     jobs.append(("discover", job("discover", f"--cpus-per-task={max(1, cores)}",
                                  f"--mem={args.discover_mem}", f"--time={args.discover_time}", export),
                  "prep" if args.prep else None))
-    if study.has_test:
+    if study.has_test and not args.no_report:
         jobs.append(("report", job("report", "--exclusive", "--mem=0", f"--time={args.report_time}",
                                    export), "discover"))
     return jobs
@@ -169,6 +169,8 @@ def main(argv=None):
     p.add_argument("--discover-time", default="2-00:00:00",
                    help="discover job time limit (default: %(default)s)")
     p.add_argument("--report-time", default="12:00:00", help="report job time limit (default: %(default)s)")
+    p.add_argument("--no-report", action="store_true",
+                   help="submit no report job, even if a test bundle is configured")
     p.add_argument("--dry-run", action="store_true", help="print the sbatch calls, submit nothing")
     args = ap.parse_args(argv)
 
@@ -178,7 +180,8 @@ def main(argv=None):
     exp_dir, project_root = env.experiment_paths(exp_dir)
     env.export_pythonpath(exp_dir)
     needs = {"plan": (), "discover": ("train",), "report": ("test",), "all": ("train", "test"),
-             "submit": () if getattr(args, "prep", None) else ("train", "test")}[args.cmd]
+             "submit": () if getattr(args, "prep", None) else
+             ("train",) if getattr(args, "no_report", False) else ("train", "test")}[args.cmd]
     study = config.resolve(args.config, exp_dir, project_root, args.sets, require_bundles=needs,
                            check_search=args.cmd != "report")
     return {"plan": cmd_plan, "discover": cmd_discover, "report": cmd_report, "all": cmd_all,

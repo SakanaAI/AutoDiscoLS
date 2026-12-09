@@ -19,18 +19,14 @@ Standard least-squares solvers are designed for the worst case: to be stable on 
 
 A study runs in three phases:
 
-1. **prep** (optional) builds two *bundles* of least-squares instances: a training bundle for
-   the search and a test bundle of held-out test instances for the report. The two never share an instance,
-   and each instance's `r*` is computed once here. Skip it if you bring your own matrices; see
-   [Your own task](#your-own-task).
-2. **discover** (the discovery phase) runs ShinkaEvolve on the training instances: the LLM proposes
-   programs, each is timed against the anchor and checked against the accuracy target, and the best
-   becomes the *champion*.
-3. **report** times the champion against the baselines on the held-out test instances, which the search
-   never saw, and writes runtimes and speedups with confidence intervals.
+1. **prep** (optional) builds two *bundles* of least-squares instances: a training bundle for the search and a test bundle of held-out test instances for the report. The two never share an instance, and each instance's `r*` is computed once here. Skip it if you bring your own matrices; see [Your own task](#your-own-task).
+2. **discover** (the discovery phase) runs ShinkaEvolve on the training instances: the LLM proposes programs, each is timed against the anchor and checked against the accuracy target, and the best becomes the *champion*.
+3. **report** (optional) times the champion against the baselines on the held-out test instances, which the search never saw, and writes runtimes and speedups with confidence intervals. You choose which baselines to include; see [Baselines](#baselines). Skip it by running `discover` instead of `all`, or by not configuring a test bundle.
 
 The programs discovered for the paper's tasks, and the ShinkaEvolve configuration that found them, are in
 [`discovered/`](discovered/).
+
+We recommend running our discovery framework on a machine with no other processes running, since the evaluation function measures runtime. See [`docs/timing.md`](docs/timing.md) for more details on how programs are timed and scored.
 
 ## Install
 
@@ -54,26 +50,21 @@ EX=examples/least_squares_tiny
 bash $EX/prep.sh                                                          # prep: build the bundles
 auto-disco-ls plan   --config $EX/configs/config.yaml                     # check the study (free)
 auto-disco-ls report --config $EX/configs/config.yaml --champion $EX/initial_program.py   # (free)
-auto-disco-ls all    --config $EX/configs/config.yaml                     # discover, then report (< $1)
+auto-disco-ls all    --config $EX/configs/config.yaml                     # discover, then report (< $0.50)
 ```
 
-The free `report` times the initial program against the baselines; its `self-check` line should read
-close to 1.0.
-
-The example exercises the pipeline, not the search: its matrices take milliseconds to solve, so on a
-laptop a candidate's score varies by about ±0.15 from run to run (a score of 0.15 means about 1.1x
-the initial program's speed), and the initial program can end up as the champion. To see real speedups,
-use larger matrices, more generations and an idle machine.
+The free `report` times the initial program against the baselines.
 
 ## On a SLURM cluster
 
 ```bash
 auto-disco-ls submit --config examples/least_squares_tiny/configs/config.yaml \
-    --prep --partition <partition> [--account <account>] [--dry-run]
+    --prep --partition <partition> [--account <account>] [--no-report] [--dry-run]
 ```
 
-This submits `prep -> discover -> report` as chained jobs; the report job takes a whole node. See
-`auto-disco-ls submit --help` for time and memory limits.
+This submits `prep -> discover -> report` as chained jobs; the report job takes a whole node. Leave out
+`--prep` to skip prep, and add `--no-report` to skip the report. See `auto-disco-ls submit --help` for
+time and memory limits.
 
 ## Writing a study
 
@@ -91,14 +82,28 @@ The simplest way to create your own experiment is to copy `examples/least_square
 Any config key can be overridden with `--set key=value`. Bundles are built with
 `python -m autodiscols.benchmark` (see `--help`); give the training and test bundles different `--seed` ranges.
 
-**Baselines** for `report`, plus the study's anchor under its `anchor_name`:
+### Baselines
+
+The report times the champion against the baselines listed in `pipeline.report.baselines`; include any
+subset of the names below, plus the study's anchor under its `anchor_name` (`sketch_lsqr` in the example):
+
+```yaml
+pipeline:
+  report:
+    baselines: [sketch_lsqr, sparse_lsqr, qr_gels]
+```
+
+or for a single run: `--set 'pipeline.report.baselines=[qr_gels]'`. `plan` checks the names.
 
 | name | in the paper | algorithm |
 |---|---|---|
 | `sparse_lsqr` | LSQRsparse | OSNAP sparse sketch (`d = 3n`, 8 nonzeros per column) + preconditioned LSQR |
 | `blendenpik_warm` | Blendenpik | randomized DCT sketch (`d = 2n`) + preconditioned LSQR, warm-started |
 | `normal_chol` | Cholesky | normal equations + Cholesky |
-| `scipy_gels` | QR | Householder QR, LAPACK `gels` (defines `r*`) |
+| `qr_gels` | QR | Householder QR (LAPACK `gels`); similar to the default `scipy.linalg.lstsq`, but that uses SVD, which is slower |
+
+Including the anchor adds a `self-check` line to the report: the anchor timed against a copy of itself,
+which should read close to 1.0.
 
 ## Your own task
 
@@ -115,8 +120,7 @@ pipeline:
 
 - An `.npz` file holds `A` and optionally `b`; an `.npy` or Matrix Market `.mtx` file holds `A` alone. A
   matrix without `b` gets a random one with a known optimal residual. Sparse matrices are stored dense.
-- The first command that reads the matrices, `plan` included, imports them into the study's
-  `benchmarks/imported/` folder and computes each `r*`; they are imported again only if the files change.
+- The first command that reads the matrices imports them into `benchmarks/imported/` and computes each `r*`.
 - The test set must not share any matrix with the training set.
 
 Then run `plan` and `discover` as usual; `all` and `submit` skip the report when there is no test set.
@@ -130,9 +134,6 @@ Everything is written inside the study folder:
 | `results/<id>/discover_<timestamp>/` | the ShinkaEvolve run |
 | `champions/<id>/champion.py` | the best program found, with `discover.json` (score and API spend) |
 | `champions/<id>/report_*.{json,csv,png}` | runtimes, accuracy and speedups with confidence intervals |
-
-See [`docs/timing.md`](docs/timing.md) for how programs are timed and scored. Run the tests with
-`python -m pytest tests -q`.
 
 ## License
 

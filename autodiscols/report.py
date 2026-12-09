@@ -102,7 +102,7 @@ def _summarize(name, cells, errors, reliability_min):
     frac_ok = sum(c["reached"] for c in mine) / max(len(mine) + n_err, 1)
     mean, se = M.ensemble_mean(cells, name)
     out = {"mean_ms": mean, "se_ms": se, "frac_ok": frac_ok, "n_errors": n_err,
-           "accuracy": M.accuracy(mine),          # mean ||Ax-b|| / r*; scipy_gels defines r* and reads 1
+           "accuracy": M.accuracy(mine),          # mean ||Ax-b|| / r*; qr_gels defines r* and reads 1
            "status": "ok" if frac_ok >= reliability_min else "failed_gate"}
     if any(c["method"] == f"anchor@{name}" for c in cells):
         # The anchor against its own co-timed copy inside the harness: must read ~1.0.

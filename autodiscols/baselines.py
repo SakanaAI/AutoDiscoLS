@@ -146,7 +146,7 @@ BASELINES = {
     "sparse_lsqr": osnap_qr,                                      # OSNAP sketch + preconditioned LSQR
     "blendenpik_warm": blendenpik,                                # DCT sketch + preconditioned LSQR
     "normal_chol": functools.partial(direct_lstsq, driver="normal"),
-    "scipy_gels": functools.partial(direct_lstsq, driver="qr"),   # Householder QR; defines r*
+    "qr_gels": functools.partial(direct_lstsq, driver="qr"),      # Householder QR; defines r*
 }
 
 

@@ -22,7 +22,7 @@ def _task(cond, name="smooth_decay", seed=3):
 
 
 def test_the_registry_is_the_four_reference_solvers():
-    assert sorted(BASELINES) == ["blendenpik_warm", "normal_chol", "scipy_gels", "sparse_lsqr"]
+    assert sorted(BASELINES) == ["blendenpik_warm", "normal_chol", "qr_gels", "sparse_lsqr"]
 
 
 @pytest.mark.parametrize("name", sorted(BASELINES))

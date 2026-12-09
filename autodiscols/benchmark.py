@@ -5,7 +5,7 @@ instance i uses rng seed `seed + i`. Every ensemble has ||A||_2 = 1, and b has |
 residual of exactly `--resid`. `--x-star whitened` makes ||x*|| grow like cond(A), so conditioning matters to the
 solver; `--x-star gaussian` draws x* ~ N(0, I).
 
-r* is the residual of a stable Householder QR, the same solve as the `scipy_gels` baseline. An
+r* is the residual of a stable Householder QR, the same solve as the `qr_gels` baseline. An
 independent SVD solve cross-checks it, and an instance whose two values disagree by more than eps/10 is
 refused, since its residual ratio would grade rounding error. That caps cond(A) at roughly eps * 1e15.
 

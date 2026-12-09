@@ -7,7 +7,7 @@
 
 pipeline:
   id: example_tiny                     # names results/<id>/ and champions/<id>/
-  total_budget_usd: 1.0                # HARD cap on LLM spend for the search
+  total_budget_usd: 0.5                # HARD cap on LLM spend for the search
 
   # Relative to this study's folder; built by prep.sh. Either may instead point at your own matrix files
   # (a folder or one file), imported automatically. Leaving out `test` skips the report phase.
@@ -31,7 +31,7 @@ pipeline:
     n_matrices: 2
     reliability_min: 0.999             # fraction of runs that must reach the gate to be ranked
     base_seed: 20260501
-    baselines: [sketch_lsqr, sparse_lsqr, blendenpik_warm, normal_chol, scipy_gels]
+    baselines: [sketch_lsqr, sparse_lsqr, blendenpik_warm, normal_chol, qr_gels]
     # timeout_s: 600                   # kill and ban a program whose timed call exceeds this
     # mem_cap_gb: 64                   # turn over-allocation into a MemoryError (Linux only)
 
@@ -64,7 +64,7 @@ database:
 evolution:
   init_program_path: initial_program.py
   # results_dir / max_api_costs are injected by the pipeline and may not be set here.
-  num_generations: 2                   # a ceiling; the real bound is the injected max_api_costs
+  num_generations: 5                   # a ceiling; the real bound is the injected max_api_costs
   llm_models: ["gpt-5.3-codex"]        # one cheap model: this example exercises the pipeline
   novelty_llm_models: ["gpt-5.3-codex"]
   llm_kwargs: {"temperatures": [0.0, 1.0], "reasoning_efforts": ["low"], "max_tokens": 32000}
@@ -104,4 +104,4 @@ evolution:
 concurrency:
   max_proposal_jobs: 2
   max_evaluation_jobs: 1
-  max_db_workers: 1                    # serialized database writes
+  max_db_workers: 1                    

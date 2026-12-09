@@ -11,9 +11,7 @@ All synthetic tasks use dense instances `A = U Σ Vᵀ` with `||A||₂ = ||b||�
 geometrically from 1 to `1/κ`, and optimal residual `r* = 0.01` (paper, Section 4). A program must reach
 the accuracy target `||Ax - b|| <= (1 + ε) r*` on every training instance in each of 3 repeats. Every run
 started from the same initial program: an OSNAP sketch (`d = 3n`, 8 nonzeros per column), a QR
-preconditioner and LSQR (paper, Listing 2), with the task prompt of the paper's Listing 1. Neither is
-shipped here; the example study's initial program follows the same OSNAP + QR + LSQR recipe, and its
-prompt is a simpler variant.
+preconditioner and LSQR (paper, Listing 2), with the task prompt of the paper's Listing 1.
 
 | folder | paper | task |
 |---|---|---|
@@ -36,11 +34,8 @@ Files are named after their task, for example `grid/30000x2000_cond1e6.py` or
 A discovered program is tuned to the instances and the machine it was discovered on (paper, App. A). It
 carries no guarantee beyond the instances it was tested on, so inspect it before relying on it.
 
-All programs were discovered and tested on x86-64 Linux with OpenBLAS. The two κ = 1e2 programs,
-`grid/20000x2000_cond1e2.py` and `grid/30000x2000_cond1e2.py`, solve the normal equations in float32 and
-skip iterative refinement when their condition-number estimate is low, so they depend on how accurately
-the BLAS sums float32 products. With Apple's Accelerate (numpy's default BLAS on Apple Silicon) they miss
-ε = 1e-4 on their own task (`||Ax - b|| / r* - 1` around 2e-3 to 4e-3), where OpenBLAS gives about 3e-5.
+Discovered and tested on x86-64 Linux with OpenBLAS; accuracy and speed may differ with other BLAS
+libraries.
 
 ## ShinkaEvolve configuration
 

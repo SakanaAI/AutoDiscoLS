@@ -15,7 +15,7 @@ import pytest
 
 from conftest import EXAMPLE, EXAMPLE_FILES, copy_example, run_module
 
-BASELINES = ["sketch_lsqr", "sparse_lsqr", "blendenpik_warm", "normal_chol", "scipy_gels"]
+BASELINES = ["sketch_lsqr", "sparse_lsqr", "blendenpik_warm", "normal_chol", "qr_gels"]
 
 
 def _plan(exp, *sets):
@@ -47,7 +47,7 @@ def test_plan_reports_the_module_contract(plan_output):
 def test_plan_is_the_tiny_study(plan_output):
     """The example is small and cheap; a budget that drifts upward turns it into a real experiment."""
     assert "pipeline id      : example_tiny" in plan_output
-    assert "$1.00 total" in plan_output
+    assert "$0.50 total" in plan_output
 
 
 def test_plan_checks_the_bundles_and_the_baselines(plan_output):
@@ -256,9 +256,9 @@ def test_report_times_the_champion_as_a_plain_program(verdict):
 
 
 def test_report_grades_the_r_star_reference_at_exactly_one(verdict):
-    """`scipy_gels` is the solve that defines r*, so on the host that built the bundle it reads 1.0."""
-    assert verdict["programs"]["scipy_gels"]["accuracy"] == pytest.approx(1.0, abs=1e-12)
-    assert verdict["programs"]["scipy_gels"]["status"] == "ok"
+    """`qr_gels` is the solve that defines r*, so on the host that built the bundle it reads 1.0."""
+    assert verdict["programs"]["qr_gels"]["accuracy"] == pytest.approx(1.0, abs=1e-12)
+    assert verdict["programs"]["qr_gels"]["status"] == "ok"
 
 
 def test_the_figure_draws_programs_out_of_the_ranking(verdict, tmp_path):
@@ -302,4 +302,4 @@ def test_different_report_settings_write_different_files(tiny_example, monkeypat
     a = _report_inputs(tiny_example, monkeypatch)["name"]
     assert _report_inputs(tiny_example, monkeypatch)["name"] == a
     assert _report_inputs(tiny_example, monkeypatch, "pipeline.report.repeats=3")["name"] != a
-    assert _report_inputs(tiny_example, monkeypatch, "pipeline.report.baselines=[scipy_gels]")["name"] != a
+    assert _report_inputs(tiny_example, monkeypatch, "pipeline.report.baselines=[qr_gels]")["name"] != a

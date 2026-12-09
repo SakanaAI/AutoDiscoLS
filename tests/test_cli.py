@@ -19,7 +19,8 @@ from autodiscols import cli, config
 def _args(**kw):
     """The namespace `cli.main` builds for `submit`, with its defaults."""
     base = dict(prep=None, partition=None, account=None, sbatch_args=[], discover_mem="32G",
-                prep_time="01:00:00", discover_time="2-00:00:00", report_time="12:00:00", dry_run=False)
+                prep_time="01:00:00", discover_time="2-00:00:00", report_time="12:00:00", no_report=False,
+                dry_run=False)
     base.update(kw)
     return argparse.Namespace(**base)
 
@@ -74,6 +75,11 @@ def test_prep_is_a_job_only_when_asked_for_and_discover_waits_on_it(study):
     assert jobs["prep"][1] is None and jobs["discover"][1] == "prep" and jobs["report"][1] == "discover"
     assert f"AUTODISCOLS_PREP={r.experiment_dir / 'prep.sh'}" in _opt(jobs["prep"][0], "--export")
     assert "AUTODISCOLS_PREP" not in _opt(jobs["discover"][0], "--export")
+
+
+def test_no_report_drops_the_report_job(study):
+    assert list(_jobs(study(), no_report=True)[0]) == ["discover"]
+    assert list(_jobs(study(), prep="prep.sh", no_report=True)[0]) == ["prep", "discover"]
 
 
 def test_a_missing_prep_script_is_refused_before_anything_is_submitted(study):

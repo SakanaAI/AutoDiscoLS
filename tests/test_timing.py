@@ -194,13 +194,13 @@ def test_without_timeout_s_nothing_is_killed(fixture, monkeypatch):
 def test_the_anchor_is_timed_through_its_harness_with_a_co_timed_copy(fixture):
     """The spec named `anchor_name` runs through the harness, which adds its `anchor@` row; a built-in
     baseline is timed plain."""
-    specs = [{"name": "the_anchor"}, {"name": "scipy_gels"}]
+    specs = [{"name": "the_anchor"}, {"name": "qr_gels"}]
     cells, errors, banned, _process = _run(fixture, None, specs=specs)
     assert errors == [] and banned == []
     methods = [c["method"] for c in cells]
     assert methods.count("the_anchor") == methods.count("anchor@the_anchor") == N_INST * REPEATS
-    assert methods.count("scipy_gels") == N_INST * REPEATS and "anchor@scipy_gels" not in methods
-    assert _frac_ok(cells, errors, "the_anchor") == _frac_ok(cells, errors, "scipy_gels") == 1.0
+    assert methods.count("qr_gels") == N_INST * REPEATS and "anchor@qr_gels" not in methods
+    assert _frac_ok(cells, errors, "the_anchor") == _frac_ok(cells, errors, "qr_gels") == 1.0
     assert all(c["r_hat"] is None for c in cells if c["method"].startswith("anchor@"))
 
 

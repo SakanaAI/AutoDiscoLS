@@ -203,7 +203,7 @@ def test_the_evaluator_and_the_report_run_on_imported_matrices(exp, own, tmp_pat
                     "--champion", str(exp / "initial_program.py"),
                     "--set", f"pipeline.bundles.train={own}", "--set", f"pipeline.bundles.test={test}",
                     "--set", "pipeline.report.n_matrices=1", "--set", "pipeline.report.repeats=1",
-                    "--set", "pipeline.report.baselines=[scipy_gels]"], cwd=exp)
+                    "--set", "pipeline.report.baselines=[qr_gels]"], cwd=exp)
     assert p.returncode == 0, f"{p.stdout}\n{p.stderr}"
     verdict = json.loads(next((exp / "champions" / "example_tiny").glob("report_*.json")).read_text())
     assert verdict["bundles"]["test"]["imported"] and verdict["programs"]["champion"]["frac_ok"] == 1.0

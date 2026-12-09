@@ -2,7 +2,7 @@
 
 These pin properties an edit could break silently, not the spectra themselves:
 
-  1. The stored r* and the `scipy_gels` baseline are ONE solve, bit for bit.
+  1. The stored r* and the `qr_gels` baseline are ONE solve, bit for bit.
   2. The r* certification refuses, as a function of eps, and a refused build writes nothing.
   3. The RHS invariants ||b|| = 1 and r* = resid hold in both `--x-star` modes.
   4. ||A||_2 = 1 across the ensemble registry, which makes ||b|| = 1 a matched scaling.
@@ -30,14 +30,14 @@ def _files(path):
     return {f.name: f.read_bytes() for f in sorted(path.iterdir())}
 
 
-# ── 1. r* is the scipy_gels baseline, exactly ────────────────────────────────────────────────────
-def test_r_star_is_bit_identical_to_the_scipy_gels_baseline():
-    """The bundle's r* and the report's `scipy_gels` row are the same number, through the registry
+# ── 1. r* is the qr_gels baseline, exactly ────────────────────────────────────────────────────
+def test_r_star_is_bit_identical_to_the_qr_gels_baseline():
+    """The bundle's r* and the report's `qr_gels` row are the same number, through the registry
     entry the report actually times."""
     A, b = _instance()
     rs = r_star(A, b, EPS)
     assert isinstance(rs, float)
-    assert rs == float(BASELINES["scipy_gels"](A, b, EPS, 100, 1.0, None)["r_hat"])
+    assert rs == float(BASELINES["qr_gels"](A, b, EPS, 100, 1.0, None)["r_hat"])
     assert rs == float(direct_lstsq(A, b, driver="qr")["r_hat"])
 
 

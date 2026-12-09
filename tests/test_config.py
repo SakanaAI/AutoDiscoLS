@@ -25,7 +25,7 @@ def _bundle(path, seed, num):
 
 def test_the_example_resolves_and_inherits_the_search_tolerance(exp):
     s = _resolve(exp)
-    assert s.pipeline_id == "example_tiny" and s.budget_usd == 1.0
+    assert s.pipeline_id == "example_tiny" and s.budget_usd == 0.5
     assert s.anchor_name == "sketch_lsqr"
     assert s.modules == {"anchor": "anchor", "harness": "program_run"}
     rs = s.report_settings()
@@ -97,7 +97,7 @@ def test_extends_and_set_layer_over_the_base(exp):
     child = exp / "configs" / "child.yaml"
     child.write_text("extends: config.yaml\npipeline:\n  id: child\n")
     cfg = config.load_config(child, sets=["evaluation.repeats=5"])
-    assert cfg["pipeline"]["id"] == "child" and cfg["pipeline"]["total_budget_usd"] == 1.0
+    assert cfg["pipeline"]["id"] == "child" and cfg["pipeline"]["total_budget_usd"] == 0.5
     assert cfg["evaluation"]["repeats"] == 5 and "extends" not in cfg
 
 
