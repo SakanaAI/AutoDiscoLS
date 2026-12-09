@@ -33,12 +33,19 @@ We recommend running our discovery framework on a machine with no other processe
 This step requires [uv](https://docs.astral.sh/uv/), which also fetches Python ≥ 3.11 if you don't have it:
 
 ```bash
+git clone https://github.com/SakanaAI/AutoDiscoLS
+cd AutoDiscoLS
 uv venv && source .venv/bin/activate
-uv pip install -e '.[dev]'
+uv pip install -e .
+```
+
+Since the search makes paid API calls (capped by `pipeline.total_budget_usd`), an API key is required. Run the following command to create a `.env` file in the root folder of your local clone and copy your own API key. The example uses OpenRouter, see [ShinkaEvolve](https://github.com/SakanaAI/ShinkaEvolve) for more details on supported models and providers.
+
+```bash
 echo 'OPENROUTER_API_KEY=<your key>' > .env      # or OPENAI_API_KEY, GEMINI_API_KEY, ...
 ```
 
-The last step creates a .env file with your own API key to query LLMs. The search makes paid API calls, capped by `pipeline.total_budget_usd`.
+The last step creates a .env file where  API key to query LLMs. The search makes paid API calls, capped by .
 
 ## Quickstart
 
