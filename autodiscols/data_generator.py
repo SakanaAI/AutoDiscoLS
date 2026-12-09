@@ -1,4 +1,4 @@
-"""Least-squares benchmarks: synthetic instances or the user's own matrices, stored as bundles.
+"""Least-squares data: synthetic instances or the user's own matrices, stored as bundles.
 
 Each synthetic instance is min_x ||A x - b|| with A (m x n, m > n) drawn from a matrix ensemble;
 instance i uses rng seed `seed + i`. Every ensemble has ||A||_2 = 1, and b has ||b|| = 1 with an optimal
@@ -14,7 +14,7 @@ meta.npz: num, ensembles (each instance's label), mn, r, eps (the accuracy r* wa
 digests (a hash of each A, so two bundles can be checked for shared matrices). A synthetic bundle adds
 seed and seeds; an imported one adds source and source_key.
 
-    python -m autodiscols.benchmark --out benchmarks/x --m 4000 --n 500 --num-matrices 10 \\
+    python -m autodiscols.data_generator --out data/x --m 4000 --n 500 --num-matrices 10 \\
         --ensembles smooth_decay --cond 1e6 --eps 1e-3 --seed 1000
 
 The user's own matrices (`import_matrices`) are .npy files holding A, .npz files holding `A` and
@@ -244,7 +244,7 @@ class MmapRef:
         return np.array(a) if copy else a
 
 
-class BenchmarkReader:
+class DataReader:
     """A bundle's metadata, with matrices returned as `MmapRef` handles (no array data is read here)."""
 
     def __init__(self, path):

@@ -53,13 +53,14 @@ in minutes:
 
 ```bash
 EX=examples/least_squares_tiny
-bash $EX/prep.sh                                                          # prep: build the bundles
-auto-disco-ls plan   --config $EX/configs/config.yaml                     # check the study (free)
-auto-disco-ls report --config $EX/configs/config.yaml --champion $EX/initial_program.py   # (free)
-auto-disco-ls all    --config $EX/configs/config.yaml                     # discover, then report (< $0.50)
+bash $EX/prep.sh
+auto-disco-ls plan --config $EX/configs/config.yaml
+auto-disco-ls report --config $EX/configs/config.yaml --champion $EX/initial_program.py
+auto-disco-ls all --config $EX/configs/config.yaml
 ```
 
-The free `report` times the initial program against the baselines.
+`prep.sh` builds the bundles, `plan` checks the study, and `report` times the initial program against the
+baselines; these three are free. `all` runs discover and then report, and costs less than $0.50.
 
 ## On a SLURM cluster
 
@@ -86,7 +87,7 @@ The simplest way to create your own experiment is to copy `examples/least_square
 | `prep.sh` | builds the training and test bundles |
 
 Any config key can be overridden with `--set key=value`. Bundles are built with
-`python -m autodiscols.benchmark` (see `--help`); give the training and test bundles different `--seed` ranges.
+`python -m autodiscols.data_generator` (see `--help`); give the training and test bundles different `--seed` ranges.
 
 ### Baselines
 
@@ -126,7 +127,7 @@ pipeline:
 
 - An `.npz` file holds `A` and optionally `b`; an `.npy` or Matrix Market `.mtx` file holds `A` alone. A
   matrix without `b` gets a random one with a known optimal residual. Sparse matrices are stored dense.
-- The first command that reads the matrices imports them into `benchmarks/imported/` and computes each `r*`.
+- The first command that reads the matrices imports them into `data/imported/` and computes each `r*`.
 - The test set must not share any matrix with the training set.
 
 Then run `plan` and `discover` as usual; `all` and `submit` skip the report when there is no test set.

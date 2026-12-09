@@ -84,11 +84,11 @@ def _mark(ev, **kw):
 def time_cell(specs, bundle, mi, params, experiment_dir):
     """Time every program on matrix `mi`. Returns (cells, errors, banned): every measurement, unaggregated;
     `banned` lists programs that raised MemoryError."""
-    from .benchmark import BenchmarkReader
+    from .data_generator import DataReader
 
-    bench = BenchmarkReader(str(bundle))
-    r_star = bench.r_star[mi]
-    A, b = bench.matrix_ref(mi)
+    data = DataReader(str(bundle))
+    r_star = data.r_star[mi]
+    A, b = data.matrix_ref(mi)
     # Read-only views of the memory-mapped arrays; the first untimed `common_state_init` faults them in.
     A = np.ascontiguousarray(A, dtype=np.float64)
     b = np.asarray(b, dtype=np.float64).reshape(-1)
@@ -256,10 +256,10 @@ def time_interleaved(specs, bundle, *, n_matrices, params, experiment_dir, cells
     """Time every program on the first `n_matrices` matrices of `bundle`. `params` carries eps,
     iter_budget, repeats, base_seed, modules, anchor_name and mem_cap_gb. Returns (cells, errors, banned,
     process), `process` being the first worker's `env.timing_process()` record."""
-    from .benchmark import BenchmarkReader
+    from .data_generator import DataReader
 
     check_module_contract(params["modules"], experiment_dir)
-    available = BenchmarkReader(str(bundle)).num
+    available = DataReader(str(bundle)).num
     if int(n_matrices) > available and verbose:
         print(f"    [warn] {Path(bundle).name} holds {available} matrices, not {int(n_matrices)}; "
               f"timing {available}.", flush=True)

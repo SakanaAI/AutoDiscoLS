@@ -1,4 +1,4 @@
-"""`autodiscols.benchmark`: what a synthetic task is, and how a bundle is stored.
+"""`autodiscols.data_generator`: what a synthetic task is, and how a bundle is stored.
 
 These pin properties an edit could break silently, not the spectra themselves:
 
@@ -15,7 +15,7 @@ import pytest
 
 from conftest import build_bundle, run_module
 from autodiscols.baselines import BASELINES, direct_lstsq
-from autodiscols.benchmark import (ENSEMBLES, X_STAR_MODES, BenchmarkReader, MmapRef, build,
+from autodiscols.data_generator import (ENSEMBLES, X_STAR_MODES, DataReader, MmapRef, build,
                                      make_instance, r_star)
 from autodiscols.metrics import residual_quality
 
@@ -145,7 +145,7 @@ def test_meta_holds_exactly_the_documented_keys(bundle):
 def test_a_bundle_reads_back_as_built(bundle):
     """Instance i is `make_instance` at seed + i, with its certified r*; the first ensemble takes the
     remainder."""
-    rd = BenchmarkReader(str(bundle))
+    rd = DataReader(str(bundle))
     assert (rd.num, rd.seed, rd.seeds, rd.eps) == (3, 4242, [4242, 4243, 4244], EPS)
     assert rd.ensembles == ["smooth_decay", "smooth_decay", "gaussian_iid"]
     for i, name in enumerate(rd.ensembles):
@@ -166,7 +166,7 @@ def test_a_bundle_path_must_be_a_directory(tmp_path):
     f = tmp_path / "not_a_bundle.npz"
     f.write_bytes(b"")
     with pytest.raises(NotADirectoryError):
-        BenchmarkReader(str(f))
+        DataReader(str(f))
 
 
 # ── the command line ─────────────────────────────────────────────────────────────────────────────
@@ -174,7 +174,7 @@ def test_the_cli_builds_a_smooth_decay_bundle_by_default(tmp_path):
     out = tmp_path / "cli_bundle"
     p = build_bundle(out, "--cond", "1e4", m=200, n=10, num=3, seed=500)
     assert p.returncode == 0, p.stderr
-    rd = BenchmarkReader(str(out))
+    rd = DataReader(str(out))
     assert rd.num == 3 and rd.seeds == [500, 501, 502]
     assert rd.ensembles == ["smooth_decay"] * 3
     for i in range(3):
@@ -203,6 +203,6 @@ def test_the_cli_requires_out_shape_and_seed(tmp_path, missing):
     args = {"--out": str(tmp_path / "x"), "--m": "200", "--n": "10", "--seed": "1"}
     del args[missing]
     p = run_module(
-        ["autodiscols.benchmark", "--num-matrices", "1", *[t for kv in args.items() for t in kv]])
+        ["autodiscols.data_generator", "--num-matrices", "1", *[t for kv in args.items() for t in kv]])
     assert p.returncode != 0 and missing.lstrip("-") in p.stderr
     assert not (tmp_path / "x").exists()

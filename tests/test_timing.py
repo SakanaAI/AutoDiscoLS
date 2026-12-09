@@ -22,7 +22,7 @@ import pytest
 
 from conftest import PUBLIC
 import autodiscols.timing as T
-from autodiscols.benchmark import build
+from autodiscols.data_generator import build
 from autodiscols.report import _summarize
 
 SLOW_S = 30.0            # far past the deadline the tests arm, and never actually waited out
@@ -174,6 +174,8 @@ def test_a_clean_guarded_run_reports_no_ban_and_writes_every_cell(fixture, tmp_p
 def test_the_worker_reports_that_it_timed_on_one_blas_thread(fixture):
     """The record comes from inside a timing worker, not from the orchestrator."""
     process = _run(fixture, ["fast"])[3]
+    if process["blas_pin_warning"]:
+        pytest.skip(process["blas_pin_warning"])
     blas = [p for p in process["threadpools"] if p["user_api"] == "blas"]
     assert all(p["num_threads"] == 1 for p in blas)
     if sys.platform == "darwin":

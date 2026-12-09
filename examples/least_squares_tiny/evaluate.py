@@ -11,7 +11,7 @@ import numpy as np
 from shinka.core import run_shinka_eval
 
 from autodiscols import metrics as M
-from autodiscols.benchmark import BenchmarkReader
+from autodiscols.data_generator import DataReader
 
 NUM_WORKERS = int(os.environ.get("NUM_WORKERS", "1"))
 EPS = float(os.environ.get("EPS", "1e-3"))
@@ -19,18 +19,18 @@ ITER_BUDGET = int(os.environ.get("ITER_BUDGET", "100"))
 REPEATS = int(os.environ.get("REPEATS", "2"))
 EVAL_MATRICES = int(os.environ.get("EVAL_MATRICES", "0"))       # 0 = the whole bundle
 BASE_SEED = int(os.environ.get("BASE_SEED", "20260601"))
-if "BENCHMARK_PATH" not in os.environ:
-    raise SystemExit("BENCHMARK_PATH is not set: run through `auto-disco-ls discover`.")
+if "DATA_PATH" not in os.environ:
+    raise SystemExit("DATA_PATH is not set: run through `auto-disco-ls discover`.")
 
-_BENCH = BenchmarkReader(os.environ["BENCHMARK_PATH"])
-NUM_MATRICES = _BENCH.num if EVAL_MATRICES <= 0 else min(_BENCH.num, EVAL_MATRICES)
+_DATA = DataReader(os.environ["DATA_PATH"])
+NUM_MATRICES = _DATA.num if EVAL_MATRICES <= 0 else min(_DATA.num, EVAL_MATRICES)
 
 
 def get_experiment_kwargs(g):
     """Run g -> matrix g % NUM_MATRICES, repeat g // NUM_MATRICES."""
     i = g % NUM_MATRICES
-    A, b = _BENCH.matrix_ref(i)                      # memory-mapped in the worker, not here
-    return {"A": A, "b": b, "eps": EPS, "iter_budget": ITER_BUDGET, "r_star": _BENCH.r_star[i],
+    A, b = _DATA.matrix_ref(i)                      # memory-mapped in the worker, not here
+    return {"A": A, "b": b, "eps": EPS, "iter_budget": ITER_BUDGET, "r_star": _DATA.r_star[i],
             "seed": BASE_SEED + g}
 
 

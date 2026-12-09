@@ -131,6 +131,9 @@ def _print(verdict, anchor_name):
     check = (progs.get(anchor_name) or {}).get("self_check")
     if check:
         print(f"  self-check: {anchor_name} vs its own co-timed copy = {check['ratio']:.4f} (should be ~1.0)")
+    warning = ((verdict.get("environment") or {}).get("timing_process") or {}).get("blas_pin_warning")
+    if warning:
+        print(f"  WARNING: {warning}")
     for p in verdict["artifacts"].values():
         print(f"  -> {p}")
 

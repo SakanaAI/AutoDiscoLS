@@ -43,6 +43,9 @@ def cmd_plan(study, args):
         print("                   training and test instances verified disjoint")
     roles = check_module_contract(study.modules, study.experiment_dir)
     print("modules          : " + "   ".join(f"{k}={v}" for k, v in roles.items()))
+    warning = env.blas_pin_warning()
+    if warning:
+        print(f"WARNING          : {warning}")
     if study.has_test:
         print(f"report           : {s['n_matrices']} matrices x {s['repeats']} repeats  "
               f"(eps={s['eps']:g}, iter_budget={s['iter_budget']})")

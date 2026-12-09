@@ -1,7 +1,7 @@
 # Study outputs (regenerable)
 results/
 champions/
-benchmarks/
+data/
 logs/
 *.out
 *.err

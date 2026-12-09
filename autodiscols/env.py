@@ -47,18 +47,40 @@ def pin_blas_threads():
     for v in _BLAS_ENV:
         os.environ[v] = "1"
     if platform.system() == "Darwin" and not _ACCELERATE_PINNED:
-        try:
-            import ctypes
-            ctypes.CDLL("/System/Library/Frameworks/Accelerate.framework/Accelerate").BLASSetThreading(1)
-            _ACCELERATE_PINNED = True
-        except Exception:
-            pass
+        set_threading = _accelerate_set_threading()
+        if set_threading is not None:
+            try:
+                set_threading(1)
+                _ACCELERATE_PINNED = True
+            except Exception:
+                pass
     if "numpy" in sys.modules and _THREAD_LIMIT is None:
         try:
             import threadpoolctl
             _THREAD_LIMIT = threadpoolctl.threadpool_limits(limits=1)
         except Exception:
             pass
+
+
+def _accelerate_set_threading():
+    """Accelerate's `BLASSetThreading`, or None where this macOS's Accelerate does not have it."""
+    try:
+        import ctypes
+        return ctypes.CDLL("/System/Library/Frameworks/Accelerate.framework/Accelerate").BLASSetThreading
+    except Exception:
+        return None
+
+
+def blas_pin_warning():
+    """A warning when BLAS cannot be pinned to one thread on this machine, else None. That happens when
+    numpy uses Apple Accelerate and Accelerate lacks `BLASSetThreading`: Accelerate ignores the thread
+    variables and threadpoolctl cannot see it, so nothing else limits its threads."""
+    if platform.system() != "Darwin" or ((blas_build() or {}).get("name") or "").lower() != "accelerate":
+        return None
+    if _accelerate_set_threading() is not None:
+        return None
+    return ("BLAS cannot be pinned to one thread: numpy uses Apple Accelerate, and this macOS version's "
+            "Accelerate has no BLASSetThreading. Timings may use several BLAS threads.")
 
 
 def blas_build():
@@ -74,8 +96,8 @@ def blas_build():
 
 def timing_process():
     """What a timing worker actually ran with: the thread pools it has loaded (BLAS, OpenMP), as
-    threadpoolctl reports them (Apple Accelerate is invisible to it), and whether Accelerate was pinned.
-    Recorded in a report, never hashed: it describes one process, not the machine."""
+    threadpoolctl reports them (Apple Accelerate is invisible to it), whether Accelerate was pinned, and
+    the warning if BLAS could not be pinned. Recorded in a report, never hashed: it describes one process, not the machine."""
     try:
         import threadpoolctl
         pools = [{k: p.get(k) for k in ("user_api", "internal_api", "version", "architecture",
@@ -83,7 +105,8 @@ def timing_process():
                  for p in threadpoolctl.threadpool_info()]
     except Exception:
         pools = []
-    return {"threadpools": pools, "accelerate_pinned": _ACCELERATE_PINNED}
+    return {"threadpools": pools, "accelerate_pinned": _ACCELERATE_PINNED,
+            "blas_pin_warning": blas_pin_warning()}
 
 
 def _git(cwd, *args):

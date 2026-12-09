@@ -123,7 +123,7 @@ def test_the_evaluator_scores_the_seed_as_solved(tiny_example, tmp_path):
     out = tmp_path / "eval"
     p = run_module(["evaluate", "--program_path", str(tiny_example / "initial_program.py"),
                     "--results_dir", str(out)], cwd=tiny_example,
-                   BENCHMARK_PATH=tiny_example / "benchmarks" / "tiny_train", NUM_WORKERS=1,
+                   DATA_PATH=tiny_example / "data" / "tiny_train", NUM_WORKERS=1,
                    EVAL_MATRICES=2, REPEATS=2)
     assert p.returncode == 0, f"{p.stdout}\n{p.stderr}"
     assert json.loads((out / "correct.json").read_text())["correct"] is True
@@ -138,7 +138,7 @@ def test_the_evaluator_scores_the_seed_as_solved(tiny_example, tmp_path):
 def evaluator(tiny_example, monkeypatch):
     """The example's evaluate.py imported in-process against the training bundle (3 matrices, 2 repeats)."""
     pytest.importorskip("shinka.core")
-    monkeypatch.setenv("BENCHMARK_PATH", str(tiny_example / "benchmarks" / "tiny_train"))
+    monkeypatch.setenv("DATA_PATH", str(tiny_example / "data" / "tiny_train"))
     monkeypatch.setenv("REPEATS", "2")
     monkeypatch.setenv("EVAL_MATRICES", "0")
     monkeypatch.setenv("PYTHONPATH", os.environ.get("PYTHONPATH", ""))

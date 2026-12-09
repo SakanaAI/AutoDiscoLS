@@ -14,7 +14,7 @@ import scipy.sparse as sp
 from conftest import copy_example, run_module
 from autodiscols import cli, config
 from autodiscols.baselines import direct_lstsq
-from autodiscols.benchmark import IMPORT_RESID, BenchmarkReader, load_matrix, make_instance
+from autodiscols.data_generator import IMPORT_RESID, DataReader, load_matrix, make_instance
 
 EPS = 1e-3
 
@@ -81,10 +81,10 @@ def test_a_matrix_that_is_not_a_least_squares_problem_is_refused(tmp_path, array
 def test_own_matrices_are_imported_with_no_prep_and_no_test_bundle(exp, own):
     s = _own(exp, own)
     assert not s.has_test and set(s.bundles) == {"train"}
-    assert s.bundles["train"] == exp / "benchmarks" / "imported" / "train"
+    assert s.bundles["train"] == exp / "data" / "imported" / "train"
     info = s.bundle_info["train"]
     assert info["imported"] and info["num"] == 3 and info["seeds"] is None
-    rd = BenchmarkReader(s.bundles["train"])
+    rd = DataReader(s.bundles["train"])
     assert rd.ensembles == ["a_with_b.npz", "b_alone.npy", "c_sparse.mtx"] and rd.eps == EPS
     for i in range(3):
         A, b = (np.asarray(x) for x in rd.matrix_ref(i))
@@ -99,7 +99,7 @@ def test_a_single_file_is_a_one_matrix_bundle(exp, own):
 
 
 def test_an_import_is_reused_until_the_files_change_or_eps_tightens(exp, own):
-    meta = exp / "benchmarks" / "imported" / "train" / "meta.npz"
+    meta = exp / "data" / "imported" / "train" / "meta.npz"
     _own(exp, own)
     first = meta.stat().st_mtime_ns
     _own(exp, own)
@@ -110,7 +110,7 @@ def test_an_import_is_reused_until_the_files_change_or_eps_tightens(exp, own):
     assert meta.stat().st_mtime_ns != first
     second = meta.stat().st_mtime_ns
     _own(exp, own, None, "evaluation.eps=1e-4")
-    assert meta.stat().st_mtime_ns != second and BenchmarkReader(meta.parent).eps == 1e-4
+    assert meta.stat().st_mtime_ns != second and DataReader(meta.parent).eps == 1e-4
 
 
 def test_a_matrix_shared_by_train_and_test_is_refused(exp, own, tmp_path):
@@ -131,7 +131,7 @@ def test_an_uncertifiable_matrix_is_refused_and_nothing_is_imported(exp, tmp_pat
     np.savez(d / "x.npz", A=A, b=A @ np.ones(A.shape[1]))          # r* ~ 0: no relative gate exists
     with pytest.raises(SystemExit, match="not resolved to eps"):
         _own(exp, d)
-    assert not (exp / "benchmarks" / "imported" / "train").exists()
+    assert not (exp / "data" / "imported" / "train").exists()
 
 
 def test_a_folder_without_matrix_files_is_not_built(exp, tmp_path):
@@ -194,7 +194,7 @@ def test_the_evaluator_and_the_report_run_on_imported_matrices(exp, own, tmp_pat
     s = _own(exp, own, test)
     out = tmp_path / "eval"
     p = run_module(["evaluate", "--program_path", str(exp / "initial_program.py"), "--results_dir",
-                    str(out)], cwd=exp, BENCHMARK_PATH=s.bundles["train"], NUM_WORKERS=1,
+                    str(out)], cwd=exp, DATA_PATH=s.bundles["train"], NUM_WORKERS=1,
                    EVAL_MATRICES=0, REPEATS=1)
     assert p.returncode == 0, f"{p.stdout}\n{p.stderr}"
     assert json.loads((out / "metrics.json").read_text())["public"]["frac_solved"] == 1.0

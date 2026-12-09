@@ -72,6 +72,22 @@ def test_pin_blas_threads_sets_every_thread_variable(monkeypatch):
     assert all(os.environ[v] == "1" for v in env._BLAS_ENV)
 
 
+def test_blas_pin_warning_only_when_accelerate_cannot_be_pinned(monkeypatch):
+    """Warn exactly when numpy uses Accelerate on macOS and Accelerate has no BLASSetThreading."""
+    monkeypatch.setattr(env.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(env, "blas_build", lambda: {"name": "accelerate"})
+    monkeypatch.setattr(env, "_accelerate_set_threading", lambda: None)
+    assert "BLASSetThreading" in env.blas_pin_warning()
+    monkeypatch.setattr(env, "_accelerate_set_threading", lambda: (lambda n: None))
+    assert env.blas_pin_warning() is None                          # the call exists
+    monkeypatch.setattr(env, "_accelerate_set_threading", lambda: None)
+    monkeypatch.setattr(env, "blas_build", lambda: {"name": "openblas"})
+    assert env.blas_pin_warning() is None                          # threadpoolctl pins OpenBLAS
+    monkeypatch.setattr(env.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(env, "blas_build", lambda: {"name": "accelerate"})
+    assert env.blas_pin_warning() is None
+
+
 def test_the_environment_key_ignores_the_host_and_the_job(tmp_path, monkeypatch):
     """The key hashes what changes what a time means; the SLURM job id is recorded but not hashed, so
     two jobs on one machine pool."""

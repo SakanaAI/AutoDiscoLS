@@ -6,7 +6,7 @@ import pytest
 
 from conftest import copy_example
 from autodiscols import config
-from autodiscols.benchmark import build
+from autodiscols.data_generator import build
 
 
 @pytest.fixture
@@ -39,7 +39,7 @@ def test_the_example_resolves_and_inherits_the_search_tolerance(exp):
     ("pipeline.report.cpus=4", "unknown key `pipeline.report.cpus`"),
     ("evolutoin.num_generations=4", "unknown top-level block `evolutoin`"),
     ("evolution.results_dir=x", "`evolution.results_dir` is set by the pipeline"),
-    ("evaluation.benchmark_path=x", "`evaluation.benchmark_path` is set by the pipeline"),
+    ("evaluation.data_path=x", "`evaluation.data_path` is set by the pipeline"),
     ("pipeline.total_budget_usd=0", "must be > 0"),
     ("pipeline.total_budget_usd=lots", "must be a number"),
 ])
@@ -55,11 +55,11 @@ def test_a_required_bundle_that_is_not_built_is_refused(exp):
 
 
 def test_overlapping_train_and_test_seeds_are_refused(exp):
-    _bundle(exp / "benchmarks" / "tiny_train", seed=100, num=3)
-    _bundle(exp / "benchmarks" / "tiny_test", seed=102, num=2)
+    _bundle(exp / "data" / "tiny_train", seed=100, num=3)
+    _bundle(exp / "data" / "tiny_test", seed=102, num=2)
     with pytest.raises(SystemExit, match="share 1 instance"):
         _resolve(exp)
-    _bundle(exp / "benchmarks" / "tiny_test", seed=200, num=2)
+    _bundle(exp / "data" / "tiny_test", seed=200, num=2)
     info = _resolve(exp, require=("train", "test")).bundle_info
     assert (info["train"]["seeds"], info["test"]["seeds"]) == ([100, 102], [200, 201])
 
@@ -82,7 +82,7 @@ def test_the_example_shinka_blocks_are_valid(exp):
 
 
 def test_a_bundle_certified_at_a_looser_eps_is_refused(exp):
-    _bundle(exp / "benchmarks" / "tiny_train", seed=100, num=3)      # certified at eps=1e-3
+    _bundle(exp / "data" / "tiny_train", seed=100, num=3)      # certified at eps=1e-3
     assert _resolve(exp, "evaluation.eps=1e-2").bundle_info["train"]["seeds"] == [100, 102]
     with pytest.raises(SystemExit, match=r"certified at eps=0.001, looser than `evaluation.eps` = 1e-06"):
         _resolve(exp, "evaluation.eps=1e-6")

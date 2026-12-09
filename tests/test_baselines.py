@@ -11,7 +11,7 @@ import pytest
 from scipy.linalg import LinAlgWarning
 
 from autodiscols.baselines import BASELINES, direct_lstsq, program
-from autodiscols.benchmark import make_instance, r_star
+from autodiscols.data_generator import make_instance, r_star
 
 M, N, EPS, ITB = 800, 40, 1.0e-3, 100
 

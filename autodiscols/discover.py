@@ -1,7 +1,7 @@
 """The discovery phase: one ShinkaEvolve evolution on the training bundle, then harvesting its champion.
 
 Every key under `evaluation:` reaches the study's evaluator and harness as an upper-case environment
-variable (`repeats: 3` -> REPEATS=3), plus BENCHMARK_PATH, the training bundle. A missing API key stops
+variable (`repeats: 3` -> REPEATS=3), plus DATA_PATH, the training bundle. A missing API key stops
 the run before anything is written. `harvest` copies the
 evolution's best program to `champions/<id>/champion.py`, the file `report` reads by default.
 
@@ -85,8 +85,10 @@ def run_discover(study):
             break
     env.export_pythonpath(study.experiment_dir)    # evaluation workers are spawned processes
     env.pin_blas_threads()
+    if warning := env.blas_pin_warning():
+        print(f"  WARNING: {warning}", flush=True)
     cfg = study.cfg
-    os.environ.update({**study.evaluation_env(), "BENCHMARK_PATH": str(study.bundles["train"])})
+    os.environ.update({**study.evaluation_env(), "DATA_PATH": str(study.bundles["train"])})
 
     out = study.results_dir / f"discover_{dt.datetime.now():%Y%m%d_%H%M%S}"
     evo = {**cfg["evolution"], "max_api_costs": study.budget_usd, "results_dir": str(out),

@@ -58,7 +58,7 @@ def _sketch_precondition_lsqr(build, A, b, eps, iter_budget):
     b_eff = b - A @ x0
     op = LinearOperator((m, n), matvec=lambda v: A @ (M @ v),
                         rmatvec=lambda u: M.T @ (A.T @ u), dtype=np.float64)
-    # btol=0: the benchmark's b is exact, so only LSQR's backward-error test applies.
+    # btol=0: the generated data's b is exact, so only LSQR's backward-error test applies.
     out = lsqr(op, b_eff, atol=_stop_tol(eps), btol=0.0, conlim=0, iter_lim=iter_budget)
     x = x0 + M @ out[0]
     t_solve = time.perf_counter() - t0

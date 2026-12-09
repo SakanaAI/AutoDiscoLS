@@ -52,7 +52,7 @@ def copy_example(dst):
 def build_bundle(out, *extra, m=300, n=20, num=2, seed=1000):
     """Build a bundle through the real command line; `extra` is appended to the arguments. Returns the
     completed process."""
-    return run_module(["autodiscols.benchmark", "--out", str(out), "--m", str(m), "--n", str(n),
+    return run_module(["autodiscols.data_generator", "--out", str(out), "--m", str(m), "--n", str(n),
                        "--num-matrices", str(num), "--seed", str(seed), *map(str, extra)])
 
 

@@ -31,7 +31,7 @@ REPORT_REQUIRED = ("pipeline.report.repeats", "pipeline.report.n_matrices",
 # Set by the pipeline; declaring them by hand would make two sources of truth for one number.
 OWNED = {"evolution.max_api_costs": "pipeline.total_budget_usd",
          "evolution.results_dir": "pipeline.id",
-         "evaluation.benchmark_path": "pipeline.bundles.train"}
+         "evaluation.data_path": "pipeline.bundles.train"}
 
 
 def _get(cfg, dotted):
@@ -239,16 +239,16 @@ def resolve(config_path, experiment_dir, project_root, sets=(), require_bundles=
 
 def _bundle_dir(experiment_dir, split, path, eps):
     """(bundle dir, configured path). A configured path holding the user's own matrix files is imported
-    into `benchmarks/imported/<split>/` in the study, and imported again only when those files change or
+    into `data/imported/<split>/` in the study, and imported again only when those files change or
     `eps` tightens; any other path is used as a bundle as it is."""
-    from .benchmark import BenchmarkReader, files_key, import_matrices, matrix_files
+    from .data_generator import DataReader, files_key, import_matrices, matrix_files
     src = (experiment_dir / str(path)).resolve()
     files = matrix_files(src)
     if not files:
         return src, src
-    d = experiment_dir / "benchmarks" / "imported" / split
+    d = experiment_dir / "data" / "imported" / split
     if (d / "meta.npz").is_file():
-        cached = BenchmarkReader(d)
+        cached = DataReader(d)
         if cached.source_key == files_key(files) and cached.eps is not None and cached.eps <= eps:
             return d, src
     import_matrices(src, d, eps)
@@ -257,8 +257,8 @@ def _bundle_dir(experiment_dir, split, path, eps):
 
 def _check_certified(split, d, eps):
     """The bundle's reader, if its r* were certified at `eps` or finer."""
-    from .benchmark import BenchmarkReader
-    reader = BenchmarkReader(d)
+    from .data_generator import DataReader
+    reader = DataReader(d)
     if reader.eps is None or eps < reader.eps:
         why = ("does not record the eps its r* was certified at" if reader.eps is None else
                f"was certified at eps={reader.eps:g}, looser than `evaluation.eps` = {eps:g}, so "
