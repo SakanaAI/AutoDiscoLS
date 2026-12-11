@@ -15,7 +15,7 @@ def exp(tmp_path):
 
 
 def _resolve(exp, *sets, require=()):
-    return config.resolve(exp / "configs" / "config.yaml", exp, exp, sets=list(sets),
+    return config.resolve(exp / "configs" / "config_small.yaml", exp, exp, sets=list(sets),
                           require_bundles=require)
 
 
@@ -73,12 +73,12 @@ def test_overlapping_train_and_test_seeds_are_refused(exp):
 def test_a_typo_in_a_shinka_block_is_refused_before_the_search(exp, key, message):
     assert _resolve(exp, key).pipeline_id                  # `report` does not check these blocks
     with pytest.raises(SystemExit, match="not valid") as e:
-        config.resolve(exp / "configs" / "config.yaml", exp, exp, sets=[key], check_search=True)
+        config.resolve(exp / "configs" / "config_small.yaml", exp, exp, sets=[key], check_search=True)
     assert message in str(e.value)
 
 
 def test_the_example_shinka_blocks_are_valid(exp):
-    config.resolve(exp / "configs" / "config.yaml", exp, exp, check_search=True)
+    config.resolve(exp / "configs" / "config_small.yaml", exp, exp, check_search=True)
 
 
 def test_a_bundle_certified_at_a_looser_eps_is_refused(exp):
@@ -95,7 +95,7 @@ def test_evaluation_becomes_upper_case_environment_variables(exp):
 
 def test_extends_and_set_layer_over_the_base(exp):
     child = exp / "configs" / "child.yaml"
-    child.write_text("extends: config.yaml\npipeline:\n  id: child\n")
+    child.write_text("extends: config_small.yaml\npipeline:\n  id: child\n")
     cfg = config.load_config(child, sets=["evaluation.repeats=5"])
     assert cfg["pipeline"]["id"] == "child" and cfg["pipeline"]["total_budget_usd"] == 0.5
     assert cfg["evaluation"]["repeats"] == 5 and "extends" not in cfg

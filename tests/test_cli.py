@@ -31,7 +31,7 @@ def study(tmp_path):
     exp = copy_example(tmp_path / "least_squares_tiny")
 
     def resolve(*sets):
-        return config.resolve(exp / "configs" / "config.yaml", exp, exp, sets=list(sets))
+        return config.resolve(exp / "configs" / "config_small.yaml", exp, exp, sets=list(sets))
     return resolve
 
 
@@ -189,7 +189,7 @@ def test_the_cli_dry_run_with_prep_needs_no_bundles(tmp_path):
     """With `--prep` the bundles are built by the first job, so `submit` does not demand them yet;
     without it, they must already exist."""
     exp = copy_example(tmp_path / "least_squares_tiny")
-    cfg = str(exp / "configs" / "config.yaml")
+    cfg = str(exp / "configs" / "config_small.yaml")
     p = run_module(["autodiscols", "submit", "--config", cfg, "--prep", "--dry-run"], cwd=exp)
     assert p.returncode == 0, p.stderr
     assert p.stdout.count("sbatch --parsable") == 3

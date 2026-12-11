@@ -19,7 +19,7 @@ BASELINES = ["sketch_lsqr", "sparse_lsqr", "blendenpik_warm", "normal_chol", "qr
 
 
 def _plan(exp, *sets):
-    args = ["autodiscols", "plan", "--config", str(exp / "configs" / "config.yaml")]
+    args = ["autodiscols", "plan", "--config", str(exp / "configs" / "config_small.yaml")]
     for s in sets:
         args += ["--set", s]
     return run_module(args, cwd=exp)
@@ -190,7 +190,7 @@ def test_the_evaluator_validates_the_harness_result(evaluator):
 
 # ── report: the champion against the baselines on the test bundle ────────────────────────────────
 def _report(exp, *extra):
-    return run_module(["autodiscols", "report", "--config", str(exp / "configs" / "config.yaml"),
+    return run_module(["autodiscols", "report", "--config", str(exp / "configs" / "config_small.yaml"),
                        *extra], cwd=exp)
 
 
@@ -287,7 +287,7 @@ def _report_inputs(exp, monkeypatch, *sets):
         seen.update(env=dict(os.environ), name=os.path.basename(str(cells_csv)))
         raise SystemExit("stop before timing")
     monkeypatch.setattr(R.T, "time_interleaved", stop)
-    study = config.resolve(exp / "configs" / "config.yaml", exp, exp, sets=list(sets))
+    study = config.resolve(exp / "configs" / "config_small.yaml", exp, exp, sets=list(sets))
     with pytest.raises(SystemExit, match="stop before timing"):
         R.report(study, champion_path=exp / "initial_program.py")
     return seen

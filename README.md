@@ -54,9 +54,9 @@ in minutes:
 ```bash
 EX=examples/least_squares_tiny
 bash $EX/prep.sh
-auto-disco-ls plan --config $EX/configs/config.yaml
-auto-disco-ls report --config $EX/configs/config.yaml --champion $EX/initial_program.py
-auto-disco-ls all --config $EX/configs/config.yaml
+auto-disco-ls plan --config $EX/configs/config_small.yaml
+auto-disco-ls report --config $EX/configs/config_small.yaml --champion $EX/initial_program.py
+auto-disco-ls all --config $EX/configs/config_small.yaml
 ```
 
 `prep.sh` builds the bundles, `plan` checks the study, and `report` times the initial program against the
@@ -65,7 +65,7 @@ baselines; these three are free. `all` runs discover and then report, and costs 
 ## On a SLURM cluster
 
 ```bash
-auto-disco-ls submit --config examples/least_squares_tiny/configs/config.yaml \
+auto-disco-ls submit --config examples/least_squares_tiny/configs/config_small.yaml \
     --prep --partition <partition> [--account <account>] [--no-report] [--dry-run]
 ```
 
@@ -75,7 +75,9 @@ time and memory limits.
 
 ## Writing a study
 
-The simplest way to create your own experiment is to copy `examples/least_squares_tiny/` and edit it:
+The simplest way to create your own experiment is to copy `examples/least_squares_tiny/` and edit it.
+For a real search, start from [`configs/config_large.yaml`](examples/least_squares_tiny/configs/config_large.yaml)
+rather than the Quickstart's small config:
 
 | file | what it is |
 |---|---|
@@ -83,7 +85,8 @@ The simplest way to create your own experiment is to copy `examples/least_square
 | `anchor.py` | the anchor: a frozen copy of the initial program; every score is relative to it. The default is sketch-and-precondition: an OSNAP sparse sketch followed by preconditioned LSQR |
 | `program_run.py` | the hidden harness that times and grades each program |
 | `evaluate.py` | turns the timings into the search's score |
-| `configs/config.yaml` | the study's settings and the LLM's task prompt; every key is commented |
+| `configs/config_small.yaml` | the Quickstart's settings and the LLM's task prompt; every key is commented |
+| `configs/config_large.yaml` | paper-scale search settings (five-model LLM ensemble, 201 generations, $20 budget); start from this for a real experiment |
 | `prep.sh` | builds the training and test bundles |
 
 Any config key can be overridden with `--set key=value`. Bundles are built with

@@ -74,7 +74,7 @@ def test_unmapped_bare_name_fails_before_spend():
 
 def test_every_model_the_example_names_is_routable():
     """The example runs on either key setup, so each model it names needs an OpenRouter id."""
-    evo = load_config(EXAMPLE / "configs" / "config.yaml")["evolution"]
+    evo = load_config(EXAMPLE / "configs" / "config_small.yaml")["evolution"]
     fields = {k: evo[k] for k in ("llm_models", "meta_llm_models", "novelty_llm_models",
                                   "prompt_llm_models", "embedding_model") if k in evo}
     routed, _record = route_llms(_Evo(**fields), environ=OR_KEY)

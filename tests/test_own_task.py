@@ -41,7 +41,7 @@ def own(tmp_path):
 
 
 def _resolve(exp, *sets, require=()):
-    return config.resolve(exp / "configs" / "config.yaml", exp, exp, sets=list(sets),
+    return config.resolve(exp / "configs" / "config_small.yaml", exp, exp, sets=list(sets),
                           require_bundles=require)
 
 
@@ -170,7 +170,7 @@ def test_without_a_test_bundle_slurm_runs_discover_only(exp, own):
 
 
 def _cli(exp, cmd, *sets):
-    args = ["autodiscols", cmd, "--config", str(exp / "configs" / "config.yaml")]
+    args = ["autodiscols", cmd, "--config", str(exp / "configs" / "config_small.yaml")]
     for s in sets:
         args += ["--set", s]
     return run_module(args, cwd=exp)
@@ -199,7 +199,7 @@ def test_the_evaluator_and_the_report_run_on_imported_matrices(exp, own, tmp_pat
     assert p.returncode == 0, f"{p.stdout}\n{p.stderr}"
     assert json.loads((out / "metrics.json").read_text())["public"]["frac_solved"] == 1.0
 
-    p = run_module(["autodiscols", "report", "--config", str(exp / "configs" / "config.yaml"),
+    p = run_module(["autodiscols", "report", "--config", str(exp / "configs" / "config_small.yaml"),
                     "--champion", str(exp / "initial_program.py"),
                     "--set", f"pipeline.bundles.train={own}", "--set", f"pipeline.bundles.test={test}",
                     "--set", "pipeline.report.n_matrices=1", "--set", "pipeline.report.repeats=1",

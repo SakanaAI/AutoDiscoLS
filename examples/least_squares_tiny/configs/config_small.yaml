@@ -65,8 +65,8 @@ evolution:
   init_program_path: initial_program.py
   # results_dir / max_api_costs are injected by the pipeline and may not be set here.
   num_generations: 5                   # a ceiling; the real bound is the injected max_api_costs
-  llm_models: ["gpt-5.3-codex"]        # one cheap model: this example exercises the pipeline
-  novelty_llm_models: ["gpt-5.3-codex"]
+  llm_models: ["gpt-6-luna"]           # one cheap model: this example exercises the pipeline
+  novelty_llm_models: ["gpt-6-luna"]
   llm_kwargs: {"temperatures": [0.0, 1.0], "reasoning_efforts": ["low"], "max_tokens": 32000}
 
   task_sys_msg: |

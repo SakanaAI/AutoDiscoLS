@@ -17,7 +17,7 @@ EXAMPLE = PUBLIC / "examples" / "least_squares_tiny"
 
 # The files that make up the example study; everything else in its folder is regenerable output.
 EXAMPLE_FILES = ("initial_program.py", "anchor.py", "program_run.py", "evaluate.py", "prep.sh",
-                 "configs/config.yaml")
+                 "configs/config_small.yaml")
 
 if str(PUBLIC) not in sys.path:
     sys.path.insert(0, str(PUBLIC))

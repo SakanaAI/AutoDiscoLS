@@ -1,0 +1,109 @@
+# ─────────────────────────────────────────────────────────────────────────────────────────────────
+# THE LARGE CONFIG: paper-scale search settings (five-model LLM ensemble, four islands, 201 generations,
+# $20 budget) on the example study's data. Start from this config for a real experiment, and point
+# `bundles` at your own matrices.
+# ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+pipeline:
+  id: example_large                    # names results/<id>/ and champions/<id>/
+  total_budget_usd: 20                 # HARD cap on LLM spend for the search
+
+  # Relative to this study's folder; built by prep.sh. Either may instead point at your own matrix files
+  # (a folder or one file), imported automatically. Leaving out `test` skips the report phase.
+  bundles:
+    train: data/tiny_train
+    test: data/tiny_test
+
+  # task_file: task.md                 # the LLM's task prompt in its own file, instead of task_sys_msg
+
+  # The two study modules the pipeline imports by name: the frozen anchor (exposes `solve`) and the
+  # hidden harness (exposes `run_solve` and `common_state_init`).
+  modules:
+    anchor: anchor
+    harness: program_run
+  anchor_name: sketch_lsqr             # the anchor's row name in reports: the algorithm it implements
+
+  # The a-posteriori measurement. eps / iter_budget are inherited from `evaluation:` below, so the
+  # report grades at the tolerance the search was scored at.
+  report:
+    repeats: 3
+    n_matrices: 10
+    reliability_min: 0.999             # fraction of runs that must reach the gate to be ranked
+    base_seed: 20260503
+    baselines: [sketch_lsqr, sparse_lsqr, blendenpik_warm, normal_chol, qr_gels]
+    # timeout_s: 600                   # kill and ban a program whose timed call exceeds this
+    # mem_cap_gb: 64                   # turn over-allocation into a MemoryError (Linux only)
+
+######## ShinkaEvolve ##############
+
+# Forwarded to evaluate.py and the harness as UPPER-CASE environment variables (num_workers ->
+# NUM_WORKERS). `data_path` is injected by the pipeline (the training bundle) and may not be set here.
+evaluation:
+  num_workers: 4                       # one worker per training matrix: an evaluation is `repeats` waves
+  eval_matrices: 0                     # training matrices each candidate is scored on; 0 = all of them
+  repeats: 3
+  eps: 1.0e-3                          # target: ||A x - b|| <= (1 + eps) * the true minimum
+  iter_budget: 200                     # ADVISORY cap passed to `solve`; not enforced
+  base_seed: 20310900                  # sketch seed base (per-run seed = base + run index)
+
+# -> LocalJobConfig(**job)
+job:
+  eval_program_path: evaluate.py
+  numeric_threads_per_job: 1           # pin BLAS to 1 thread/worker: process-parallelism does the scaling
+  eval_verbose: false
+
+# -> DatabaseConfig(**database). Sized for a 201-generation run: archive_size = floor(0.4 * 201),
+# migration_interval = floor(201 / 5).
+database:
+  num_islands: 4
+  archive_size: 50
+  num_archive_inspirations: 4
+  num_top_k_inspirations: 2
+  archive_selection_strategy: crowding
+  enforce_island_separation: true
+  migration_rate: 0.1
+  migration_interval: 40
+  parent_selection_lambda: 3.0
+  enable_dynamic_islands: true
+  stagnation_threshold: 50
+  island_spawn_strategy: initial
+
+# -> EvolutionConfig(**evolution)
+evolution:
+  init_program_path: initial_program.py
+  num_generations: 201
+  llm_models: ["gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gemini-3.8-flash", "gemini-4-hydrogen"]
+  novelty_llm_models: ["gpt-6-luna"]
+  embedding_model: text-embedding-3-small
+  code_embed_sim_threshold: 0.92
+  max_novelty_attempts: 3
+  llm_kwargs: {"temperatures": [0.0, 0.5, 1.0], "reasoning_efforts": ["low", "medium", "high"], "max_tokens": 32000}
+  llm_dynamic_selection: "ucb"
+
+  task_sys_msg: |
+    You are an expert in numerical linear algebra and randomized algorithms.
+    TASK: write ONE Python function that solves the overdetermined least-squares problem  min_x ||A x - b||_2
+    (A is a real numpy array of shape (m, n) with m >> n; b is a real numpy vector of shape (m,)) as FAST as
+    possible in measured wall-clock time. A and b are READ-ONLY: copy before modifying either.
+    `eps` is the target residual accuracy ||A x - b|| <= (1 + eps) * min_x ||A x - b||.
+    For this task, eps is on the order of 1e-3.
+    However, it is a RUN-TIME PARAMETER, not a constant, and you cannot check that condition without solving
+    the problem, so DECIDING WHEN TO STOP IS PART OF THE PROBLEM.
+    Build a stopping test out of what you can actually see -- A, b, your current iterate -- and make it cheap,
+    because whatever it costs is timed, but also accurate enough (failing to solve the problem to the desired
+    accuracy results in a large penalty).
+    You receive input data in double-precision floats, but feel free to try lower precision arithmetic
+    to make the algorithm faster.
+    GOAL: minimize the wall-clock time to a solution that reaches the accuracy on EVERY problem. Be fast AND
+    dependable -- a program that fails an instance, or that is occasionally far slower than usual, is not good
+    enough.
+    Feel free to use optimized linear algebra libraries like numpy and scipy.
+    Try sketching or a combination of randomized and direct methods in any way you see fit.
+    Because the objective is REAL wall-clock time, cheap-but-good beats theoretically-optimal: prefer whole-array
+    numpy BLAS-3 operations when possible, avoid recomputing, and minimize total time to an accepted x.
+
+# -> ShinkaEvolveRunner(..., **concurrency)
+concurrency:
+  max_proposal_jobs: 6
+  max_evaluation_jobs: 2
+  max_db_workers: 1
